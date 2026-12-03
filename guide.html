@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide &amp; Cheats</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           Guide & Cheat — dùng chung design system với màn Download (index.html).
+           ADDITIVE: file mới, không đụng index.html / script.js.
+           App mở WebView tới guide.html?game=<tên>&tab=guide|cheat&lang=<mã>.
+           ===================================================================== */
+        :root {
+            --bg: #0B0714; --surface: #17122A; --surface-2: #1C1636; --line: #2E2546;
+            --accent: #EBFA38; --accent-tint: rgba(235,250,56,.10); --accent-line: rgba(235,250,56,.38);
+            --purple: #6C4FD0; --text: #FFFFFF; --muted: #9A95AD;
+            --r-sm: 10px; --r-md: 12px; --r-lg: 14px; --gutter: 12px;
+            --font-ui: 'Manrope', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0; background: var(--bg); color: var(--text);
+            font-family: var(--font-ui); font-size: 14px; line-height: 1.5;
+            -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+        }
+        button { font-family: inherit; }
+        a { color: var(--accent); text-decoration: none; }
+        ::selection { background: var(--accent); color: var(--bg); }
+
+        .container { width: 100%; max-width: 760px; margin: 0 auto;
+            padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+        /* Header: tên game + tabs sticky */
+        .gc-head { position: sticky; top: 0; z-index: 50;
+            margin: 0 calc(var(--gutter) * -1) var(--gutter); padding: 12px var(--gutter) 0;
+            background: rgba(11,7,20,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line); }
+        .gc-title { margin: 0 0 2px; font-family: var(--font-display);
+            font-size: 22px; letter-spacing: .5px; line-height: 1.1; text-transform: uppercase; }
+        .gc-sub { margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 700;
+            letter-spacing: .4px; text-transform: uppercase; }
+        .gc-tabs { display: flex; gap: 8px; }
+        .gc-tab { flex: 1 1 0; height: 42px; padding: 0 12px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            background: var(--surface); color: var(--muted);
+            border: 1px solid var(--line); border-radius: var(--r-md) var(--r-md) 0 0; border-bottom: 0;
+            font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+            cursor: pointer; transition: color .15s, background-color .15s; }
+        .gc-tab[aria-selected="true"] { color: var(--accent); background: var(--accent-tint); }
+        .gc-tab .ic { width: 16px; height: 16px; background: currentColor;
+            -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+            -webkit-mask-size: contain; mask-size: contain; }
+        .ic-guide { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'/%3E%3Cpolyline points='13 3 13 8 18 8'/%3E%3Cline x1='8' y1='13' x2='15' y2='13'/%3E%3Cline x1='8' y1='17' x2='15' y2='17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'/%3E%3Cpolyline points='13 3 13 8 18 8'/%3E%3Cline x1='8' y1='13' x2='15' y2='13'/%3E%3Cline x1='8' y1='17' x2='15' y2='17'/%3E%3C/svg%3E"); }
+        .ic-cheat { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16 18 22 12 16 6'/%3E%3Cpolyline points='8 6 2 12 8 18'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16 18 22 12 16 6'/%3E%3Cpolyline points='8 6 2 12 8 18'/%3E%3C/svg%3E"); }
+
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* Guide */
+        .guide-summary { margin: 4px 0 14px; color: var(--text); font-size: 15px; line-height: 1.6; }
+        .sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+            padding: 12px 14px; margin-bottom: 10px; }
+        .sec h3 { margin: 0 0 6px; color: var(--accent);
+            font-size: 13px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
+        .sec p { margin: 0; color: var(--text); font-size: 14px; line-height: 1.6; }
+
+        /* Cheat */
+        .based-note { display: flex; gap: 8px; align-items: flex-start;
+            margin: 2px 0 12px; padding: 10px 12px; border-radius: var(--r-md);
+            background: var(--accent-tint); border: 1px solid var(--accent-line);
+            color: var(--text); font-size: 12.5px; }
+        .cg-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+            margin: 16px 0 8px; }
+        .cg-head .fmt { font-family: var(--font-display); font-size: 15px; letter-spacing: .5px; text-transform: uppercase; }
+        .cg-head .meta { color: var(--muted); font-size: 11px; font-weight: 700; }
+        .cg-head .src { margin-left: auto; font-size: 11px; font-weight: 700; }
+        .code-card { background: var(--surface); border: 1px solid var(--line);
+            border-radius: var(--r-md); padding: 11px 12px 12px; margin-bottom: 9px; }
+        /* Hàng tiêu đề: tên mã (co giãn, xuống dòng được) + tag + nút copy gọn bên phải. */
+        .code-top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+        .code-name { flex: 1 1 60%; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1.35; }
+        .tag { flex: none; height: 19px; padding: 0 8px; display: inline-flex; align-items: center;
+            border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
+        .tag.master { background: var(--purple); color: #fff; }
+        .tag.needs { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+        /* Ô mã chiếm TRỌN chiều ngang để dễ đọc hex; dài thì cuộn ngang trong ô. */
+        .code-box { display: block; width: 100%; margin: 0; padding: 11px 12px;
+            background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm);
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 14px; line-height: 1.7; color: var(--accent);
+            white-space: pre; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            letter-spacing: .5px; }
+        .copy-btn { flex: 0 0 auto; height: 32px; padding: 0 13px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            background: var(--accent-tint); color: var(--accent);
+            border: 1px solid var(--accent-line); border-radius: 999px;
+            font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+            cursor: pointer; transition: background-color .15s, color .15s; }
+        .copy-btn::before { content: ""; width: 13px; height: 13px; background: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") no-repeat center / contain;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") no-repeat center / contain; }
+        .copy-btn:active, .copy-btn.ok { background: var(--accent); color: var(--bg); }
+        .code-note { margin: 9px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+        .needs-box { margin: 0; padding: 9px 11px; background: var(--surface-2);
+            border: 1px dashed var(--line); border-radius: var(--r-sm);
+            color: var(--muted); font-size: 12.5px; }
+
+        /* Disclaimer */
+        .disclaimer { margin: 18px 0 0; padding: 12px 14px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+            color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+        .disclaimer b { color: var(--text); }
+
+        .empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition-duration: .001ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="gc-head">
+            <h1 class="gc-title" id="gc-title">—</h1>
+            <p class="gc-sub" id="gc-sub"></p>
+            <div class="gc-tabs" role="tablist">
+                <button class="gc-tab" id="tab-guide" role="tab" aria-selected="true" aria-controls="panel-guide">
+                    <span class="ic ic-guide"></span><span class="lbl" data-ui="tab_guide">Guide</span>
+                </button>
+                <button class="gc-tab" id="tab-cheat" role="tab" aria-selected="false" aria-controls="panel-cheat">
+                    <span class="ic ic-cheat"></span><span class="lbl" data-ui="tab_cheat">Cheats</span>
+                </button>
+            </div>
+        </div>
+
+        <section class="panel active" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide"></section>
+        <section class="panel" id="panel-cheat" role="tabpanel" aria-labelledby="tab-cheat"></section>
+    </div>
+
+    <script>
+    (function () {
+        "use strict";
+        var DATA = null;
+
+        // ---------- lang (đồng bộ convention với script.js: ?lang= rồi navigator) ----------
+        var SUPPORTED = ["en","vi","es","pt","fr","de","ru","hi","id","th","zh","zh-tw","ja","ko"];
+        function detectLang() {
+            try {
+                var cands = [];
+                var p = new URLSearchParams(location.search || '').get('lang');
+                if (p) cands.push(p);
+                if (navigator.languages) cands.push.apply(cands, navigator.languages);
+                cands.push(navigator.language || navigator.userLanguage || 'en');
+                for (var i = 0; i < cands.length; i++) {
+                    var l = (cands[i] || '').toLowerCase();
+                    if (!l) continue;
+                    if (l.indexOf('zh') === 0) return (l.indexOf('tw') >= 0 || l.indexOf('hant') >= 0 || l.indexOf('hk') >= 0 || l.indexOf('mo') >= 0) ? 'zh-tw' : 'zh';
+                    if (SUPPORTED.indexOf(l) >= 0) return l;
+                    var b = l.split('-')[0]; if (b === 'in') b = 'id';
+                    if (SUPPORTED.indexOf(b) >= 0) return b;
+                }
+            } catch (e) {}
+            return 'en';
+        }
+        var LANG = detectLang();
+        function normSystem(s) {
+            s = (s || '').toLowerCase();
+            if (s.indexOf('advance') >= 0 || s === 'gba') return 'gba';
+            if (s.indexOf('color') >= 0 || s === 'gbc') return 'gbc';
+            if (s.indexOf('gb') >= 0 || s.indexOf('game boy') >= 0) return 'gb';
+            return 'gba'; // phần lớn catalog là GBA -> fallback mạnh nhất
+        }
+        function pick(obj) { if (!obj) return ''; return obj[LANG] != null ? obj[LANG] : (obj.en != null ? obj.en : ''); }
+        function ui(k) { try { return pick(DATA.ui[k]); } catch (e) { return k; } }
+
+        // ---------- base-game resolve ----------
+        function norm(s) {
+            try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+            return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+        function normCrc(c) {
+            if (!c) return '';
+            c = String(c).trim().toLowerCase().replace(/^0x/, '');
+            if (/^[0-9a-f]+$/.test(c)) return ('00000000' + c).slice(-8); // chuẩn 8 hex
+            // app có thể gửi CRC32 dạng thập phân -> đổi sang hex 8 ký tự
+            if (/^[0-9]+$/.test(c)) { try { return ('00000000' + (parseInt(c, 10) >>> 0).toString(16)).slice(-8); } catch (e) {} }
+            return c;
+        }
+        function resolveBase(candidates, explicitBase, crc) {
+            if (explicitBase && DATA.bases[explicitBase]) return explicitBase;
+            // Ưu tiên 1: khớp CHÍNH XÁC theo CRC32 của ROM (web tự lớn dần bảng này, không cần sửa app).
+            var cc = normCrc(crc);
+            if (cc && DATA.crcmap && DATA.crcmap[cc] && DATA.bases[DATA.crcmap[cc]]) return DATA.crcmap[cc];
+            // Ưu tiên 2: thử lần lượt các ứng viên tên (title, rồi tên file ROM) để tăng tỉ lệ khớp base.
+            var names = (candidates || []).map(norm).filter(Boolean);
+            if (!names.length) return null;
+            var rules = DATA.match || [];
+            for (var n = 0; n < names.length; n++) {
+                var hay = ' ' + names[n] + ' '; // khớp theo TỪ trọn vẹn (tránh "red" trúng "Sacred").
+                for (var i = 0; i < rules.length; i++) {
+                    var any = rules[i].any || [];
+                    for (var j = 0; j < any.length; j++) {
+                        if (hay.indexOf(' ' + norm(any[j]) + ' ') >= 0) {
+                            if (DATA.bases[rules[i].base]) return rules[i].base;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>"]/g, function (c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+
+        // ---------- render ----------
+        var state = { game: '', baseKey: null, base: null };
+
+        function renderGuide() {
+            var el = document.getElementById('panel-guide');
+            var g = state.base && state.base.guide ? (state.base.guide[LANG] || state.base.guide.en) : null;
+            if (!g || (!g.summary && (!g.sections || !g.sections.length))) {
+                el.innerHTML = '<div class="empty">' + esc(ui('empty_guide')) + '</div>';
+                el.insertAdjacentHTML('beforeend', disclaimerHtml());
+                return;
+            }
+            var h = '';
+            if (g.summary) h += '<p class="guide-summary">' + esc(g.summary) + '</p>';
+            (g.sections || []).forEach(function (s) {
+                h += '<div class="sec"><h3>' + esc(s.h) + '</h3><p>' + esc(s.body) + '</p></div>';
+            });
+            h += disclaimerHtml();
+            el.innerHTML = h;
+        }
+
+        function renderCheat() {
+            var el = document.getElementById('panel-cheat');
+            var groups = (state.base && state.base.cheats && state.base.cheats.groups) || [];
+            var hasAny = groups.some(function (g) { return (g.items || []).length; });
+            if (!hasAny) {
+                el.innerHTML = '<div class="empty">' + esc(ui('empty_cheat')) + '</div>' + disclaimerHtml();
+                return;
+            }
+            var h = '';
+            // Nếu tên game đang mở KHÁC tên bản gốc (tức là ROM hack) -> ghi chú "mã cho bản gốc".
+            if (state.game && norm(state.game) !== norm(state.base.title)) {
+                h += '<div class="based-note">★ ' + esc(ui('based_on')) + '</div>';
+            }
+            groups.forEach(function (grp) {
+                h += '<div class="cg-head"><span class="fmt">' + esc(grp.format) + '</span>' +
+                     (grp.region ? '<span class="meta">' + esc(grp.region) + '</span>' : '') +
+                     (grp.source_url ? '<a class="src" href="' + esc(grp.source_url) + '" target="_blank" rel="noopener">' + esc(ui('source')) + ': ' + esc(grp.source || 'link') + '</a>' : '') +
+                     '</div>';
+                (grp.items || []).forEach(function (it, idx) {
+                    var name = pick(it.name);
+                    var tag = '';
+                    if (it.master) tag = '<span class="tag master">' + esc(ui('master')) + '</span>';
+                    else if (it.status === 'needs_source') tag = '<span class="tag needs">' + esc(ui('needs_source')) + '</span>';
+                    var cid = 'code-' + Math.random().toString(36).slice(2, 8);
+                    var hasCode = !(it.status === 'needs_source' || !it.code);
+                    h += '<div class="code-card"><div class="code-top"><span class="code-name">' + esc(name) + '</span>' + tag +
+                         (hasCode ? '<button class="copy-btn" data-code="' + cid + '"><span class="ct">' + esc(ui('copy')) + '</span></button>' : '') +
+                         '</div>';
+                    if (!hasCode) {
+                        h += '<div class="needs-box">' + esc(pick(it.note) || ui('needs_source')) + '</div>';
+                    } else {
+                        h += '<pre class="code-box" id="' + cid + '">' + esc(it.code) + '</pre>';
+                        if (it.note) h += '<p class="code-note">' + esc(pick(it.note)) + '</p>';
+                    }
+                    h += '</div>';
+                });
+            });
+            h += disclaimerHtml();
+            el.innerHTML = h;
+            wireCopy(el);
+        }
+
+        function disclaimerHtml() {
+            var d = DATA.disclaimer ? pick(DATA.disclaimer) : '';
+            return d ? '<div class="disclaimer"><b>⚠</b> ' + esc(d) + '</div>' : '';
+        }
+
+        function wireCopy(root) {
+            root.querySelectorAll('.copy-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var pre = document.getElementById(btn.getAttribute('data-code'));
+                    if (!pre) return;
+                    var txt = pre.textContent;
+                    var done = function () {
+                        btn.classList.add('ok');
+                        var ct = btn.querySelector('.ct'); var old = ct.textContent;
+                        ct.textContent = ui('copied');
+                        setTimeout(function () { btn.classList.remove('ok'); ct.textContent = old; }, 1400);
+                    };
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(txt).then(done, function () { legacyCopy(txt, done); });
+                        } else { legacyCopy(txt, done); }
+                    } catch (e) { legacyCopy(txt, done); }
+                });
+            });
+        }
+        function legacyCopy(txt, done) {
+            try {
+                var ta = document.createElement('textarea'); ta.value = txt;
+                ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+                ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+            } catch (e) {}
+        }
+
+        function applyUiLabels() {
+            document.querySelectorAll('[data-ui]').forEach(function (e) { e.textContent = ui(e.getAttribute('data-ui')); });
+            document.documentElement.setAttribute('lang', LANG);
+        }
+
+        function selectTab(which) {
+            var tg = document.getElementById('tab-guide'), tc = document.getElementById('tab-cheat');
+            var pg = document.getElementById('panel-guide'), pc = document.getElementById('panel-cheat');
+            var guide = which !== 'cheat';
+            tg.setAttribute('aria-selected', guide ? 'true' : 'false');
+            tc.setAttribute('aria-selected', guide ? 'false' : 'true');
+            pg.classList.toggle('active', guide); pc.classList.toggle('active', !guide);
+        }
+
+        function boot() {
+            var params = new URLSearchParams(location.search || '');
+            state.game = params.get('game') || params.get('name') || '';
+            var rom = params.get('rom') || '';
+            state.system = params.get('system') || '';
+            var crc = params.get('crc') || '';
+            var explicitBase = params.get('base') || '';
+            var tab = (params.get('tab') || 'guide').toLowerCase();
+
+            // Tên file ROM làm ứng viên khớp phụ (bỏ đuôi + đường dẫn).
+            var romName = rom.replace(/^.*[\\/]/, '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[._-]+/g, ' ');
+            state.baseKey = resolveBase([state.game, romName], explicitBase, crc);
+            state.base = state.baseKey ? DATA.bases[state.baseKey] : null;
+
+            // Fallback PHỦ RỘNG: game không map được -> base phổ biến nhất theo hệ máy.
+            // Mã vẫn là mã THỰC của base + disclaimer "mã bản gốc, có thể hoạt động trên hack này".
+            state.fallback = false;
+            if (!state.base && DATA.defaults) {
+                var defKey = DATA.defaults[normSystem(state.system)];
+                if (defKey && DATA.bases[defKey]) { state.baseKey = defKey; state.base = DATA.bases[defKey]; state.fallback = true; }
+            }
+
+            applyUiLabels();
+
+            // Tiêu đề: tên game đang chơi (nếu có) hoặc tên bản gốc; phụ đề = hệ máy/khu vực bản gốc.
+            var title = state.game || romName || (state.base ? state.base.title : '—');
+            document.getElementById('gc-title').textContent = title;
+            var sub = state.base ? [state.base.platform, state.base.region].filter(Boolean).join(' · ') : '';
+            document.getElementById('gc-sub').textContent = sub;
+
+            renderGuide();
+            renderCheat();
+            selectTab(tab);
+
+            document.getElementById('tab-guide').addEventListener('click', function () { selectTab('guide'); });
+            document.getElementById('tab-cheat').addEventListener('click', function () { selectTab('cheat'); });
+        }
+
+        fetch('gc-data.json', { cache: 'no-cache' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { DATA = j; boot(); })
+            .catch(function (e) {
+                document.getElementById('gc-title').textContent = '—';
+                document.getElementById('panel-guide').innerHTML = '<div class="empty">Could not load data.</div>';
+            });
+    })();
+    </script>
+</body>
+</html>

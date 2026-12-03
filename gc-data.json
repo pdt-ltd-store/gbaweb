@@ -1,0 +1,501 @@
+{
+  "schema": 1,
+  "updated": "2026-12-03",
+  "note": "Guide + Cheat data keyed by BASE game. Catalog games (games.json) are mostly ROM hacks; GBA cheat codes are tied to the base game, so we key by base and resolve a catalog game -> base via the `match` rules below. Content is additive: this file + guide.html are new; index.html/script.js are untouched. Cheat codes are REAL community data with sources; unverified codes are marked status:needs_source (never guessed).",
+  "match": [
+    { "base": "firered", "any": ["fire red", "firered", "fire-red"] },
+    { "base": "leafgreen", "any": ["leaf green", "leafgreen", "leaf-green"] },
+    { "base": "emerald", "any": ["emerald"] },
+    { "base": "ruby", "any": ["ruby"] },
+    { "base": "sapphire", "any": ["sapphire"] },
+    { "base": "crystal", "any": ["crystal"] },
+    { "base": "goldsilver", "any": ["gold", "silver"] },
+    { "base": "yellow", "any": ["yellow"] },
+    { "base": "rb", "any": ["red", "blue", "green"] }
+  ],
+  "crcmap_note": "Khớp CHÍNH XÁC theo CRC32 của file ROM (app truyền ?crc=). Ưu tiên cao nhất, không lệ thuộc tên — hợp cho cả hack. Bảng này lớn dần PHÍA WEB (từ libretro-db/cộng đồng), KHÔNG cần sửa app. Key = CRC32 8 ký tự hex thường. Hiện để trống, chưa điền để tránh sai; fallback sang rom/title.",
+  "crcmap": {},
+  "defaults_note": "Khi game KHÔNG map được ra base theo tên/crc, fallback về base phổ biến nhất theo hệ máy (catalog gần như toàn Pokémon). Mã vẫn là mã THỰC của base + disclaimer 'mã bản gốc, có thể hoạt động trên hack này'. Ưu tiên PHỦ RỘNG. Đặt null để tắt fallback cho một hệ máy.",
+  "defaults": { "gba": "firered", "gbc": "crystal", "gb": "rb" },
+  "ui": {
+    "tab_guide": { "en": "Guide", "vi": "Hướng dẫn", "es": "Guía", "pt": "Guia", "fr": "Guide", "de": "Anleitung", "ru": "Гайд", "hi": "गाइड", "id": "Panduan", "th": "คู่มือ", "zh": "攻略", "zh-tw": "攻略", "ja": "ガイド", "ko": "가이드" },
+    "tab_cheat": { "en": "Cheats", "vi": "Mã cheat", "es": "Trucos", "pt": "Cheats", "fr": "Codes", "de": "Cheats", "ru": "Читы", "hi": "चीट", "id": "Cheat", "th": "สูตรโกง", "zh": "金手指", "zh-tw": "金手指", "ja": "チート", "ko": "치트" },
+    "copy": { "en": "Copy", "vi": "Sao chép", "es": "Copiar", "pt": "Copiar", "fr": "Copier", "de": "Kopieren", "ru": "Копировать", "hi": "कॉपी", "id": "Salin", "th": "คัดลอก", "zh": "复制", "zh-tw": "複製", "ja": "コピー", "ko": "복사" },
+    "copied": { "en": "Copied", "vi": "Đã chép", "es": "Copiado", "pt": "Copiado", "fr": "Copié", "de": "Kopiert", "ru": "Скопировано", "hi": "कॉपी हो गया", "id": "Tersalin", "th": "คัดลอกแล้ว", "zh": "已复制", "zh-tw": "已複製", "ja": "コピー済み", "ko": "복사됨" },
+    "master": { "en": "Enable first", "vi": "Bật trước", "es": "Activar primero", "pt": "Ative primeiro", "fr": "Activer d'abord", "de": "Zuerst aktivieren", "ru": "Включить первым", "hi": "पहले सक्षम करें", "id": "Aktifkan dulu", "th": "เปิดก่อน", "zh": "需先启用", "zh-tw": "需先啟用", "ja": "先に有効化", "ko": "먼저 활성화" },
+    "needs_source": { "en": "Unverified — source needed", "vi": "Chưa xác minh — cần nguồn", "es": "Sin verificar", "pt": "Não verificado", "fr": "Non vérifié", "de": "Unbestätigt", "ru": "Не проверено", "hi": "असत्यापित", "id": "Belum terverifikasi", "th": "ยังไม่ยืนยัน", "zh": "待验证", "zh-tw": "待驗證", "ja": "未確認", "ko": "미확인" },
+    "source": { "en": "Source", "vi": "Nguồn", "es": "Fuente", "pt": "Fonte", "fr": "Source", "de": "Quelle", "ru": "Источник", "hi": "स्रोत", "id": "Sumber", "th": "แหล่งที่มา", "zh": "来源", "zh-tw": "來源", "ja": "出典", "ko": "출처" },
+    "empty_cheat": { "en": "No verified cheats for this game yet.", "vi": "Chưa có mã cheat đã xác minh cho game này.", "es": "Aún no hay trucos verificados.", "pt": "Ainda sem cheats verificados.", "fr": "Pas encore de codes vérifiés.", "de": "Noch keine geprüften Cheats.", "ru": "Проверенных читов пока нет.", "hi": "अभी कोई सत्यापित चीट नहीं।", "id": "Belum ada cheat terverifikasi.", "th": "ยังไม่มีสูตรที่ยืนยัน", "zh": "暂无已验证金手指。", "zh-tw": "暫無已驗證金手指。", "ja": "確認済みチートはまだありません。", "ko": "확인된 치트가 아직 없습니다." },
+    "empty_guide": { "en": "No guide for this game yet.", "vi": "Chưa có hướng dẫn cho game này.", "es": "Aún no hay guía.", "pt": "Ainda sem guia.", "fr": "Pas encore de guide.", "de": "Noch keine Anleitung.", "ru": "Гайда пока нет.", "hi": "अभी कोई गाइड नहीं।", "id": "Belum ada panduan.", "th": "ยังไม่มีคู่มือ", "zh": "暂无攻略。", "zh-tw": "暫無攻略。", "ja": "ガイドはまだありません。", "ko": "가이드가 아직 없습니다." },
+    "based_on": { "en": "Codes for the base game — may work on this hack.", "vi": "Mã cho bản gốc — có thể hoạt động trên bản hack này.", "es": "Códigos del juego base.", "pt": "Códigos do jogo base.", "fr": "Codes du jeu de base.", "de": "Codes für das Basisspiel.", "ru": "Коды для базовой игры.", "hi": "बेस गेम के कोड।", "id": "Kode untuk gim dasar.", "th": "โค้ดของเกมต้นฉบับ", "zh": "基础游戏的代码。", "zh-tw": "基礎遊戲的代碼。", "ja": "ベースゲームのコードです。", "ko": "기본 게임용 코드입니다." }
+  },
+  "disclaimer": {
+    "en": "Cheat codes come from community sources and vary by ROM version and cheat format (CodeBreaker / GameShark / Action Replay). Back up your save first — codes can freeze the game or corrupt your save. Enable one code at a time, and turn it off after use.",
+    "vi": "Mã cheat lấy từ nguồn cộng đồng, có thể khác nhau tùy phiên bản ROM và định dạng mã (CodeBreaker / GameShark / Action Replay). Hãy sao lưu file save trước — mã có thể làm treo game hoặc hỏng save. Bật từng mã một và tắt sau khi dùng.",
+    "es": "Los trucos provienen de la comunidad y varían según la versión de la ROM y el formato. Haz copia de seguridad de tu partida: pueden congelar el juego o dañar el guardado. Activa un código a la vez y desactívalo después.",
+    "pt": "Os cheats vêm da comunidade e variam conforme a versão da ROM e o formato. Faça backup do save: podem travar o jogo ou corromper o save. Ative um código por vez e desligue depois.",
+    "fr": "Les codes proviennent de la communauté et varient selon la version de la ROM et le format. Sauvegardez d'abord : un code peut figer le jeu ou corrompre la sauvegarde. Activez un code à la fois, puis désactivez-le.",
+    "de": "Cheats stammen aus Community-Quellen und variieren je nach ROM-Version und Format. Sichere zuerst deinen Spielstand – Codes können das Spiel einfrieren oder den Spielstand beschädigen. Aktiviere nur einen Code und schalte ihn danach ab.",
+    "ru": "Читы взяты из сообщества и различаются по версии ROM и формату. Сделайте резервную копию сохранения — коды могут зависнуть игру или повредить сохранение. Включайте по одному коду и выключайте после использования.",
+    "hi": "चीट कोड समुदाय से हैं और ROM संस्करण व फ़ॉर्मैट के अनुसार बदलते हैं। पहले अपना सेव बैकअप करें — कोड गेम फ़्रीज़ या सेव खराब कर सकते हैं। एक बार में एक कोड सक्षम करें और बाद में बंद कर दें।",
+    "id": "Kode cheat berasal dari komunitas dan berbeda menurut versi ROM dan format. Cadangkan save dulu — kode bisa membekukan game atau merusak save. Aktifkan satu kode saja lalu matikan setelah dipakai.",
+    "th": "โค้ดโกงมาจากชุมชนและต่างกันตามเวอร์ชัน ROM และรูปแบบ สำรองเซฟก่อน — โค้ดอาจทำให้เกมค้างหรือเซฟเสีย เปิดทีละโค้ดและปิดหลังใช้",
+    "zh": "金手指代码来自社区，随 ROM 版本与格式而不同。请先备份存档——代码可能导致游戏卡死或存档损坏。一次只启用一个代码，用后关闭。",
+    "zh-tw": "金手指代碼來自社群，隨 ROM 版本與格式而不同。請先備份存檔——代碼可能導致遊戲卡死或存檔損壞。一次只啟用一個代碼，用後關閉。",
+    "ja": "チートコードはコミュニティ由来で、ROMのバージョンや形式により異なります。先にセーブをバックアップしてください——ゲームのフリーズやセーブ破損の恐れがあります。コードは1つずつ有効にし、使用後は無効にしてください。",
+    "ko": "치트 코드는 커뮤니티 출처이며 ROM 버전과 형식에 따라 다릅니다. 먼저 세이브를 백업하세요 — 코드로 게임이 멈추거나 세이브가 손상될 수 있습니다. 코드는 하나씩 켜고 사용 후 끄세요."
+  },
+  "bases": {
+    "firered": {
+      "title": "Pokémon FireRed",
+      "platform": "Game Boy Advance",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Bắt đầu từ Pallet Town, nhận Pokémon khởi đầu ở phòng thí nghiệm của GS. Oak, rồi hành trình đánh bại 8 Gym Kanto, vượt Victory Road và hạ Elite Four + Nhà vô địch.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Bulbasaur (Cỏ, dễ 2 gym đầu), Charmander (Lửa, khó đầu game nhưng mạnh về sau), hoặc Squirtle (Nước, cân bằng nhất). Squirtle hợp người mới." },
+            { "h": "Thứ tự Gym", "body": "Brock (Đá) → Misty (Nước) → Lt. Surge (Điện) → Erika (Cỏ) → Koga (Độc) → Sabrina (Giác quan) → Blaine (Lửa) → Giovanni (Đất). Khắc hệ là chìa khóa: ví dụ dùng Nước/Cỏ trị Brock." },
+            { "h": "HM cần thiết", "body": "Cut, Fly, Surf, Strength, Rock Smash, Waterfall và Flash mở đường đi. Giữ 1–2 Pokémon học HM để di chuyển." },
+            { "h": "Lên cấp & đội hình", "body": "Giữ đội 6 con đa hệ, luyện cấp đều trước mỗi Gym. Tận dụng khắc hệ và trạng thái (ngủ/tê liệt) để thắng dễ." },
+            { "h": "Hậu game", "body": "Bắt chim huyền thoại Articuno (Seafoam), Zapdos (Nhà máy điện), Moltres (Núi Lửa đảo). Mewtwo ở Cerulean Cave sau khi thắng Nhà vô địch." }
+          ]
+        },
+        "en": {
+          "summary": "Start in Pallet Town, pick a starter at Prof. Oak's lab, then beat Kanto's 8 Gyms, clear Victory Road, and defeat the Elite Four and Champion.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Bulbasaur (Grass, easiest first two gyms), Charmander (Fire, hard early but strong late), or Squirtle (Water, most balanced). Squirtle suits beginners." },
+            { "h": "Gym order", "body": "Brock (Rock) → Misty (Water) → Lt. Surge (Electric) → Erika (Grass) → Koga (Poison) → Sabrina (Psychic) → Blaine (Fire) → Giovanni (Ground). Type matchups are key — e.g. use Water/Grass vs Brock." },
+            { "h": "Key HMs", "body": "Cut, Fly, Surf, Strength, Rock Smash, Waterfall and Flash open up the map. Keep one or two HM slaves for travel." },
+            { "h": "Leveling & team", "body": "Keep a 6-mon team covering many types and level evenly before each Gym. Exploit type advantage and status moves (sleep/paralysis)." },
+            { "h": "Post-game", "body": "Catch the legendary birds Articuno (Seafoam), Zapdos (Power Plant), Moltres (Mt. Ember). Mewtwo waits in Cerulean Cave after you beat the Champion." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "CodeBreaker",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonfirered/codebreaker/",
+            "items": [
+              { "name": { "vi": "Mã chủ / Enabler (bật trước các mã bên dưới)", "en": "Master / Enabler Code (enable before others)" }, "code": "000014D1 000A\n10044EC8 0007\n83005000 61A1\n83005002 0A35", "master": true },
+              { "name": { "vi": "Vô hạn tiền (bấm B + Start)", "en": "Unlimited Money (Press B + Start)" }, "code": "74000130 03F5\n820257BC 423F\n74000130 03F5\n820257BE 000F" },
+              { "name": { "vi": "Max xu Game Corner (bấm B + Left)", "en": "Max Game Corner Coins (Press B + Left)" }, "code": "74000130 03DD\n8202583D 757E" },
+              { "name": { "vi": "Có đủ mọi Huy hiệu", "en": "Have All Badges" }, "code": "EFCE867D 5403D40D" },
+              { "name": { "vi": "Pokémon ô #1 chỉ số tối đa", "en": "Pokémon #1 Max Stats" }, "code": "38A01438 2724\n3FF45394 9219" },
+              { "name": { "vi": "Mở PC của bạn (bấm L + Up)", "en": "Access Your PC (Press L + Up)" }, "code": "F4992E69 CC26\nF7B64D76 1632\nF4992E69 CC26\n4E2D12B8 85AF\n67325F52 9604\n5F86F3B1 83EF\n17D4F397 12D9" },
+              { "name": { "vi": "Luôn tới lượt bạn trong trận", "en": "Always Your Turn During Battle" }, "code": "E74BE30D 537F\n8D09EBCF 83F7\nE27F0220 7209\n4A7B1AD6 62BD" }
+            ]
+          },
+          {
+            "format": "GameShark v3 / Action Replay",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonfirered/gameshark/",
+            "items": [
+              { "name": { "vi": "Rare Candy ở ô vật phẩm #1", "en": "Rare Candies In Item Slot 1" }, "code": "77DB5497 D7EE8C96", "note": { "vi": "Vào PC/túi để nhận.", "en": "Open your bag/PC to receive." } },
+              { "name": { "vi": "255 Master Ball ở ô #1 (túi 3)", "en": "255 Master Balls in Item Slot 1 (Pocket 3)" }, "code": "C36AD04D 0EE59654" },
+              { "name": { "vi": "Mọi Poké Ball hiệu như Master Ball", "en": "All Poké Balls Act Like Master Balls" }, "code": "87ACF659 707466DC\n8BB602F7 8CEB681A" },
+              { "name": { "vi": "Không gặp Pokémon hoang dã ngẫu nhiên", "en": "No Random Encounters" }, "code": "D41DD0CA 33A629E5\n8E883EFF 92E9660D" },
+              { "name": { "vi": "Dùng xe đạp trong nhà", "en": "Use Bicycle Inside Buildings" }, "code": "600AB948 000046C0" },
+              { "name": { "vi": "Đi xuyên tường (Walk Through Walls)", "en": "Walk Through Walls" }, "code": "", "status": "needs_source", "note": { "vi": "Phổ biến nhưng nhiều biến thể theo phiên bản ROM — chưa xác minh verbatim từ nguồn, để trống tránh điền sai.", "en": "Widely cited but varies by ROM version — not verified verbatim from source yet; left blank to avoid a wrong code." } }
+            ]
+          }
+        ]
+      }
+    },
+    "emerald": {
+      "title": "Pokémon Emerald",
+      "platform": "Game Boy Advance",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Bản mở rộng của vùng Hoenn: chọn khởi đầu Treecko/Torchic/Mudkip, qua 8 Gym, đối đầu CẢ Team Magma lẫn Aqua, hạ Elite Four + Nhà vô địch Wallace, rồi chinh phục Battle Frontier.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Treecko (Cỏ → Sceptile nhanh), Torchic (Lửa → Blaziken Lửa/Giác đấu rất mạnh), Mudkip (Nước → Swampert trâu bò). Mudkip dễ nhất cho người mới." },
+            { "h": "Thứ tự Gym", "body": "Roxanne (Đá) → Brawly (Giác đấu) → Wattson (Điện) → Flannery (Lửa) → Norman (Thường, là bố bạn) → Winona (Bay) → Tate & Liza (Siêu linh, đánh đôi) → Juan (Nước). Wallace lên làm Nhà vô địch." },
+            { "h": "HM Hoenn", "body": "Cut, Rock Smash, Surf, Strength, Fly, Dive (lặn — đặc trưng Hoenn) và Waterfall mở đường. Dive cần để xuống đáy biển tới Sootopolis." },
+            { "h": "Cốt truyện & huyền thoại", "body": "Cả Team Magma (Groudon) lẫn Aqua (Kyogre) quậy phá; tâm điểm là Rayquaza ở Sky Pillar để dừng xung đột. Có thể bắt đủ bộ ba thời tiết." },
+            { "h": "Hậu game", "body": "Battle Frontier (7 cơ sở thử thách) + hoàn thành Pokédex Hoenn." }
+          ]
+        },
+        "en": {
+          "summary": "The expanded Hoenn adventure: pick Treecko/Torchic/Mudkip, clear 8 Gyms, face BOTH Team Magma and Aqua, beat the Elite Four and Champion Wallace, then take on the Battle Frontier.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Treecko (Grass → fast Sceptile), Torchic (Fire → strong Fire/Fighting Blaziken), Mudkip (Water → tanky Swampert). Mudkip is easiest for beginners." },
+            { "h": "Gym order", "body": "Roxanne (Rock) → Brawly (Fighting) → Wattson (Electric) → Flannery (Fire) → Norman (Normal, your dad) → Winona (Flying) → Tate & Liza (Psychic, double battle) → Juan (Water). Wallace becomes Champion." },
+            { "h": "Hoenn HMs", "body": "Cut, Rock Smash, Surf, Strength, Fly, Dive (Hoenn-specific) and Waterfall open the map. Dive reaches the seafloor route to Sootopolis." },
+            { "h": "Story & legendaries", "body": "Both Team Magma (Groudon) and Aqua (Kyogre) act up; Rayquaza at Sky Pillar is the key to stop the clash. You can catch the whole weather trio." },
+            { "h": "Post-game", "body": "The Battle Frontier (7 challenge facilities) plus completing the Hoenn Pokédex." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "GameShark",
+            "region": "USA",
+            "source": "retrododo.com / alphr.com",
+            "source_url": "https://retrododo.com/pokemon-emerald-cheats/",
+            "items": [
+              { "name": { "vi": "Mã chủ (bật trước các mã cần master)", "en": "Master Code (enable before codes that need it)" }, "code": "D8BAE4D9 4864DCE5\nA86CDBA5 19BA49B3", "master": true },
+              { "name": { "vi": "Vô hạn Rare Candy", "en": "Unlimited Rare Candy" }, "code": "82005274 0044", "note": { "vi": "Thử mã này hoặc mã thay thế bên dưới — một mã dùng khi mở PC, một ở Poké Mart (hai nguồn ghi ngược nhau).", "en": "Try this or the alternate below — one works at the PC, one at the Poké Mart (sources disagree which)." } },
+              { "name": { "vi": "Vô hạn Rare Candy (mã thay thế)", "en": "Unlimited Rare Candy (alternate)" }, "code": "BFF956FA 2F9EC50D" },
+              { "name": { "vi": "Vô hạn EXP", "en": "Unlimited EXP" }, "code": "82000060 270F\n82022D48 270F\n82022F7C 270F\n8202309C 270F\n820241F0 270F" },
+              { "name": { "vi": "Đi xuyên tường (Walk Through Walls)", "en": "Walk Through Walls" }, "code": "7881A409 E2026E0C\n8E883EFF 92E9660D", "note": { "vi": "Bản 4-cặp phổ biến; có biến thể dài hơn. Lưu save trước khi dùng.", "en": "Common 4-pair version; longer variants exist. Save before using." } },
+              { "name": { "vi": "Vô hạn Master Ball", "en": "Unlimited Master Balls" }, "code": "", "status": "needs_source", "note": { "vi": "Hai nguồn cho mã khác hẳn nhau (958D8046… và B749822B…) — chưa chốt, để trống tránh sai.", "en": "Two sources give different codes (958D8046… vs B749822B…) — not resolved; left blank to avoid a wrong code." } }
+            ]
+          }
+        ]
+      }
+    },
+    "leafgreen": {
+      "title": "Pokémon LeafGreen",
+      "platform": "Game Boy Advance",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Phiên bản cặp của FireRed, cùng vùng Kanto: chọn Bulbasaur/Charmander/Squirtle, qua 8 Gym Kanto, hạ Elite Four + Nhà vô địch. Khác FireRed ở một số Pokémon theo phiên bản.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Bulbasaur (Cỏ, dễ 2 gym đầu), Charmander (Lửa, khó đầu game nhưng mạnh về sau), Squirtle (Nước, cân bằng nhất). Squirtle hợp người mới." },
+            { "h": "Thứ tự Gym", "body": "Brock (Đá) → Misty (Nước) → Lt. Surge (Điện) → Erika (Cỏ) → Koga (Độc) → Sabrina (Siêu linh) → Blaine (Lửa) → Giovanni (Đất). Khắc hệ là chìa khóa." },
+            { "h": "HM cần thiết", "body": "Cut, Fly, Surf, Strength, Rock Smash, Waterfall và Flash mở đường. Giữ 1–2 Pokémon học HM để di chuyển." },
+            { "h": "Khác biệt phiên bản", "body": "Cốt truyện và bản đồ giống FireRed; chỉ khác danh sách một số Pokémon bắt được theo phiên bản (vd dòng khác nhau). Có quần đảo Sevii ở hậu game." },
+            { "h": "Hậu game", "body": "Khám phá quần đảo Sevii, bắt chim huyền thoại; Mewtwo ở Cerulean Cave sau khi thắng Nhà vô địch." }
+          ]
+        },
+        "en": {
+          "summary": "FireRed's pair game, same Kanto region: pick Bulbasaur/Charmander/Squirtle, beat Kanto's 8 Gyms, then the Elite Four and Champion. Differs from FireRed only in some version-exclusive Pokémon.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Bulbasaur (Grass, easiest first two gyms), Charmander (Fire, hard early but strong late), Squirtle (Water, most balanced). Squirtle suits beginners." },
+            { "h": "Gym order", "body": "Brock (Rock) → Misty (Water) → Lt. Surge (Electric) → Erika (Grass) → Koga (Poison) → Sabrina (Psychic) → Blaine (Fire) → Giovanni (Ground). Type matchups are key." },
+            { "h": "Key HMs", "body": "Cut, Fly, Surf, Strength, Rock Smash, Waterfall and Flash open the map. Keep one or two HM slaves for travel." },
+            { "h": "Version differences", "body": "Story and map match FireRed; only some catchable version-exclusive Pokémon differ. The Sevii Islands open in the post-game." },
+            { "h": "Post-game", "body": "Explore the Sevii Islands and catch the legendary birds; Mewtwo waits in Cerulean Cave after you beat the Champion." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "CodeBreaker",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonleafgreen/codebreaker/",
+            "items": [
+              { "name": { "vi": "Mã chủ / Enabler (bật trước các mã bên dưới)", "en": "Master / Enabler Code (enable before others)" }, "code": "0000BE99 000A\n1003DAE6 0007\n83005000 61A1\n83005002 0A35", "master": true },
+              { "name": { "vi": "Vô hạn tiền (bấm B + Start)", "en": "Unlimited Money (Press B + Start)" }, "code": "74000130 03F5\n820257BC 423F\n74000130 03F5\n820257BE 000F" },
+              { "name": { "vi": "Hạ địch 1 đòn", "en": "Defeat Enemies With One Hit" }, "code": "82024082 0001" },
+              { "name": { "vi": "Mọi Poké Ball hiệu như Master Ball", "en": "All Poké Balls Act Like Master Balls" }, "code": "720207BA 0102\n8200550C 0004\n720207BA 0102\n82023D74 9A42" },
+              { "name": { "vi": "Vô hạn PP (mọi chiêu)", "en": "Unlimited PP (All Moves)" }, "code": "82022BD0 6363\n82022BD2 6363" },
+              { "name": { "vi": "Trứng Togepi nở nhanh", "en": "Togepi Hatches Quickly" }, "code": "908D349E 3D92" },
+              { "name": { "vi": "Vô hạn Rare Candy", "en": "Unlimited Rare Candy" }, "code": "", "status": "needs_source", "note": { "vi": "Không có trên trang nguồn CodeBreaker/GameShark đã tra — cần nguồn khác, để trống tránh sai.", "en": "Not on the CodeBreaker/GameShark source pages checked — needs another source; left blank." } }
+            ]
+          },
+          {
+            "format": "GameShark",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonleafgreen/gameshark/",
+            "items": [
+              { "name": { "vi": "Huấn luyện viên không lại gần khiêu chiến", "en": "Trainers Don't Approach You To Attack" }, "code": "E30D73A6 2D167313\n6096C10A F4327D74" },
+              { "name": { "vi": "Trạng thái luôn bình thường", "en": "Status Always Normal" }, "code": "020242D4 00000000" }
+            ]
+          }
+        ]
+      }
+    },
+    "ruby": {
+      "title": "Pokémon Ruby",
+      "platform": "Game Boy Advance",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Bắt đầu ở Littleroot Town (vùng Hoenn), chọn khởi đầu Treecko/Torchic/Mudkip, qua 8 Gym Hoenn, chặn Team Magma (muốn đánh thức Groudon), rồi hạ Elite Four + Nhà vô địch Steven.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Treecko (Cỏ → Sceptile nhanh), Torchic (Lửa → Blaziken rất mạnh), Mudkip (Nước → Swampert trâu bò, dễ nhất). Mudkip hợp người mới." },
+            { "h": "Thứ tự Gym", "body": "Roxanne (Đá) → Brawly (Giác đấu) → Wattson (Điện) → Flannery (Lửa) → Norman (Thường, là bố bạn) → Winona (Bay) → Tate & Liza (Siêu linh, đánh đôi) → Wallace (Nước)." },
+            { "h": "HM Hoenn", "body": "Cut, Rock Smash, Surf, Strength, Fly, Dive (lặn) và Waterfall mở đường. Dive cần để xuống đáy biển tới Sootopolis." },
+            { "h": "Cốt truyện & huyền thoại", "body": "Chặn Team Magma đánh thức Groudon (gây hạn hán). Bắt Groudon ở Terra Cave sau cốt truyện; Rayquaza ở Sky Pillar." },
+            { "h": "Hậu game", "body": "Luyện đội, hoàn thành Pokédex Hoenn, thử các khu đặc biệt." }
+          ]
+        },
+        "en": {
+          "summary": "Start in Littleroot Town (Hoenn), pick Treecko/Torchic/Mudkip, clear 8 Hoenn Gyms, stop Team Magma (who want to wake Groudon), then beat the Elite Four and Champion Steven.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Treecko (Grass → fast Sceptile), Torchic (Fire → strong Blaziken), Mudkip (Water → tanky Swampert, easiest). Mudkip suits beginners." },
+            { "h": "Gym order", "body": "Roxanne (Rock) → Brawly (Fighting) → Wattson (Electric) → Flannery (Fire) → Norman (Normal, your dad) → Winona (Flying) → Tate & Liza (Psychic, double) → Wallace (Water)." },
+            { "h": "Hoenn HMs", "body": "Cut, Rock Smash, Surf, Strength, Fly, Dive and Waterfall open the map. Dive reaches the seafloor route to Sootopolis." },
+            { "h": "Story & legendaries", "body": "Stop Team Magma from waking Groudon (causes drought). Catch Groudon at Terra Cave after the story; Rayquaza at Sky Pillar." },
+            { "h": "Post-game", "body": "Train your team and complete the Hoenn Pokédex." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "CodeBreaker",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonruby/codebreaker/",
+            "items": [
+              { "name": { "vi": "Mã chủ (bật trước các mã bên dưới)", "en": "Master Code (enable before others)" }, "code": "0000B138 000A\n10000428 0007", "master": true },
+              { "name": { "vi": "Không gặp trận ngẫu nhiên", "en": "No Random Battles" }, "code": "8202E8C0 0000" },
+              { "name": { "vi": "Nhiều tiền (Max Money)", "en": "Max Money" }, "code": "82025BC4 E0FF\n82025BC6 05F5" },
+              { "name": { "vi": "Lên cấp nhanh", "en": "Faster Level Ups" }, "code": "82024BEC 03E8" },
+              { "name": { "vi": "Hạ địch 1 đòn", "en": "One Shot Enemies" }, "code": "33004616 0000" },
+              { "name": { "vi": "Dễ bắt Pokémon hoang dã", "en": "Wild Pokémon Are Easily Captured" }, "code": "72024C10 9EB7\n32024C10 00C2" },
+              { "name": { "vi": "Đi lại khi đang mở menu/thoại (giữ R)", "en": "Walk While In Menus Or Dialogue (Hold R)" }, "code": "F3001798 0100\n330006A4 0000" }
+            ]
+          },
+          {
+            "format": "GameShark",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonruby/gameshark/",
+            "items": [
+              { "name": { "vi": "Mã chủ (bật trước)", "en": "Master Code (enable first)" }, "code": "DE00AAFD 2EBD05D0\n530823D9 16558191", "master": true },
+              { "name": { "vi": "Vô hạn tiền", "en": "Unlimited Money" }, "code": "22025BC4 000F423F" },
+              { "name": { "vi": "Có Pokédex & Pokénav", "en": "Have Pokédex & Pokénav" }, "code": "12026A54 0000FFFF" },
+              { "name": { "vi": "Có Running Shoes", "en": "Have Running Shoes" }, "code": "02026A60 00000001" },
+              { "name": { "vi": "Tránh trận với HLV (nói chuyện để đấu)", "en": "Avoid Trainer Battles (speak to challenge)" }, "code": "60108064 000046C0" },
+              { "name": { "vi": "Đi xuyên tường", "en": "Walk Through Walls" }, "code": "", "status": "needs_source", "note": { "vi": "Không có trên 2 trang nguồn đã tra — cần nguồn khác, để trống tránh sai.", "en": "Not on the two source pages checked — needs another source; left blank." } }
+            ]
+          }
+        ]
+      }
+    },
+    "sapphire": {
+      "title": "Pokémon Sapphire",
+      "platform": "Game Boy Advance",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Bắt đầu ở Littleroot Town (vùng Hoenn), chọn khởi đầu Treecko/Torchic/Mudkip, qua 8 Gym Hoenn, chặn Team Aqua (muốn đánh thức Kyogre), rồi hạ Elite Four + Nhà vô địch Steven.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Treecko (Cỏ → Sceptile nhanh), Torchic (Lửa → Blaziken rất mạnh), Mudkip (Nước → Swampert trâu bò, dễ nhất). Mudkip hợp người mới." },
+            { "h": "Thứ tự Gym", "body": "Roxanne (Đá) → Brawly (Giác đấu) → Wattson (Điện) → Flannery (Lửa) → Norman (Thường, là bố bạn) → Winona (Bay) → Tate & Liza (Siêu linh, đánh đôi) → Wallace (Nước)." },
+            { "h": "HM Hoenn", "body": "Cut, Rock Smash, Surf, Strength, Fly, Dive (lặn) và Waterfall mở đường. Dive cần để xuống đáy biển tới Sootopolis." },
+            { "h": "Cốt truyện & huyền thoại", "body": "Chặn Team Aqua đánh thức Kyogre (gây mưa lớn). Bắt Kyogre ở Marine Cave sau cốt truyện; Rayquaza ở Sky Pillar." },
+            { "h": "Hậu game", "body": "Luyện đội, hoàn thành Pokédex Hoenn, thử các khu đặc biệt." }
+          ]
+        },
+        "en": {
+          "summary": "Start in Littleroot Town (Hoenn), pick Treecko/Torchic/Mudkip, clear 8 Hoenn Gyms, stop Team Aqua (who want to wake Kyogre), then beat the Elite Four and Champion Steven.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Treecko (Grass → fast Sceptile), Torchic (Fire → strong Blaziken), Mudkip (Water → tanky Swampert, easiest). Mudkip suits beginners." },
+            { "h": "Gym order", "body": "Roxanne (Rock) → Brawly (Fighting) → Wattson (Electric) → Flannery (Fire) → Norman (Normal, your dad) → Winona (Flying) → Tate & Liza (Psychic, double) → Wallace (Water)." },
+            { "h": "Hoenn HMs", "body": "Cut, Rock Smash, Surf, Strength, Fly, Dive and Waterfall open the map. Dive reaches the seafloor route to Sootopolis." },
+            { "h": "Story & legendaries", "body": "Stop Team Aqua from waking Kyogre (causes heavy rain). Catch Kyogre at Marine Cave after the story; Rayquaza at Sky Pillar." },
+            { "h": "Post-game", "body": "Train your team and complete the Hoenn Pokédex." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "CodeBreaker",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonsapphire/codebreaker/",
+            "items": [
+              { "name": { "vi": "Mã chủ (bật trước các mã bên dưới)", "en": "Master Code (enable before others)" }, "code": "000056D0 000A\n10000428 0007", "master": true },
+              { "name": { "vi": "Không gặp trận ngẫu nhiên", "en": "No Random Battles" }, "code": "8202E8C0 0000" },
+              { "name": { "vi": "Nhiều tiền (Max Money)", "en": "Max Money" }, "code": "82025BC4 E0FF\n82025BC6 05F5" },
+              { "name": { "vi": "Lên cấp nhanh", "en": "Faster Level Ups" }, "code": "82024BEC 03E8" },
+              { "name": { "vi": "Hạ địch 1 đòn", "en": "One Shot Enemies" }, "code": "33004616 0000" },
+              { "name": { "vi": "Dễ bắt Pokémon hoang dã", "en": "Wild Pokémon Are Easily Captured" }, "code": "72024C10 9EB7\n32024C10 00C2" },
+              { "name": { "vi": "Đi lại khi đang mở menu/thoại (giữ R)", "en": "Walk While In Menus Or Dialogue (Hold R)" }, "code": "F3001798 0100\n330006A4 0000" }
+            ]
+          },
+          {
+            "format": "GameShark",
+            "region": "USA",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gba/games/pokemonsapphire/gameshark/",
+            "items": [
+              { "name": { "vi": "Mã chủ (bật trước)", "en": "Master Code (enable first)" }, "code": "DE00AAFD 2EBD05D0\nB4564EFE 23F44BF2", "master": true },
+              { "name": { "vi": "Vô hạn tiền", "en": "Unlimited Money" }, "code": "22025BC4 000F423F" },
+              { "name": { "vi": "Có Pokédex & Pokénav", "en": "Have Pokédex & Pokénav" }, "code": "12026A54 0000FFFF" },
+              { "name": { "vi": "Có Running Shoes", "en": "Have Running Shoes" }, "code": "02026A60 00000001" },
+              { "name": { "vi": "Tránh trận với HLV (nói chuyện để đấu)", "en": "Avoid Trainer Battles (speak to challenge)" }, "code": "60108064 000046C0" },
+              { "name": { "vi": "Đi xuyên tường", "en": "Walk Through Walls" }, "code": "", "status": "needs_source", "note": { "vi": "Không có trên 2 trang nguồn đã tra — cần nguồn khác, để trống tránh sai.", "en": "Not on the two source pages checked — needs another source; left blank." } }
+            ]
+          }
+        ]
+      }
+    },
+    "rb": {
+      "title": "Pokémon Red / Blue",
+      "platform": "Game Boy",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Bản gốc Gen 1 ở vùng Kanto. Chọn khởi đầu ở phòng thí nghiệm GS. Oak, qua 8 Gym Kanto, hạ Elite Four + Nhà vô địch (kình địch). Mã cheat thử trên Red/Blue.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Bulbasaur (Cỏ, dễ 2 gym đầu), Charmander (Lửa, khó đầu nhưng mạnh về sau), Squirtle (Nước, cân bằng). Squirtle hợp người mới." },
+            { "h": "Thứ tự Gym", "body": "Brock (Đá) → Misty (Nước) → Lt. Surge (Điện) → Erika (Cỏ) → Koga (Độc) → Sabrina (Siêu linh) → Blaine (Lửa) → Giovanni (Đất)." },
+            { "h": "Đặc điểm Gen 1", "body": "Chỉ 151 Pokémon, chưa có hệ Thép/Tiên, chưa có khả năng (ability). Hệ Siêu linh rất mạnh. HM: Cut, Fly, Surf, Strength, Flash." },
+            { "h": "Huyền thoại & hậu game", "body": "Ba chim Articuno/Zapdos/Moltres; Mewtwo ở Cerulean Cave sau khi vô địch." }
+          ]
+        },
+        "en": {
+          "summary": "The original Gen 1 Kanto adventure. Pick a starter at Prof. Oak's lab, beat Kanto's 8 Gyms, then the Elite Four and Champion (your rival). Cheats tested on Red/Blue.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Bulbasaur (Grass, easy first two gyms), Charmander (Fire, hard early but strong late), Squirtle (Water, balanced). Squirtle suits beginners." },
+            { "h": "Gym order", "body": "Brock (Rock) → Misty (Water) → Lt. Surge (Electric) → Erika (Grass) → Koga (Poison) → Sabrina (Psychic) → Blaine (Fire) → Giovanni (Ground)." },
+            { "h": "Gen 1 notes", "body": "Only 151 Pokémon, no Steel/Fairy types, no Abilities. Psychic types are very strong. HMs: Cut, Fly, Surf, Strength, Flash." },
+            { "h": "Legendaries & post-game", "body": "The birds Articuno/Zapdos/Moltres; Mewtwo in Cerulean Cave after you win." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "GameShark (GB)",
+            "region": "Red / Blue",
+            "source": "retrododo.com",
+            "source_url": "https://retrododo.com/pokemon-red-blue-cheats/",
+            "items": [
+              { "name": { "vi": "Đi xuyên tường", "en": "Walk Through Walls" }, "code": "010138CD", "note": { "vi": "Thử trên Red/Blue. Lưu save trước.", "en": "Tested on Red/Blue. Save first." } },
+              { "name": { "vi": "Rare Candy ở Poké Mart", "en": "Rare Candy at Poké Mart" }, "code": "01287CCF", "note": { "vi": "Mua Rare Candy ở Poké Mart (dùng kèm mã Vô hạn tiền).", "en": "Buy Rare Candy at the Poké Mart (use with Infinite Money)." } },
+              { "name": { "vi": "Master Ball ở Poké Mart", "en": "Master Balls at Poké Mart" }, "code": "01017CCF" },
+              { "name": { "vi": "Vô hạn tiền", "en": "Infinite Money" }, "code": "019947D3" },
+              { "name": { "vi": "Có đủ 8 Huy hiệu", "en": "All 8 Gym Badges" }, "code": "01FF56D3" },
+              { "name": { "vi": "Vô hạn HP", "en": "Infinite HP" }, "code": "01FF16D0" },
+              { "name": { "vi": "Không gặp hoang dã ngẫu nhiên", "en": "No Random Encounters" }, "code": "01033CD1" }
+            ]
+          }
+        ]
+      }
+    },
+    "yellow": {
+      "title": "Pokémon Yellow",
+      "platform": "Game Boy",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Phiên bản Gen 1 'Pikachu' bám theo anime: khởi đầu là Pikachu đi theo sau bạn. Cùng vùng Kanto, 8 Gym, Elite Four.",
+          "sections": [
+            { "h": "Khởi đầu Pikachu", "body": "Nhận Pikachu ngay đầu game; nó đi theo sau và có tâm trạng. Game khuyến khích giữ Pikachu không tiến hóa." },
+            { "h": "Thứ tự Gym", "body": "Brock (Đá) → Misty (Nước) → Lt. Surge (Điện) → Erika (Cỏ) → Koga (Độc) → Sabrina (Siêu linh) → Blaine (Lửa) → Giovanni (Đất)." },
+            { "h": "Đặc điểm", "body": "Có thể nhận cả 3 khởi đầu Bulbasaur/Charmander/Squirtle từ NPC trong game. Gen 1, 151 Pokémon. Team Rocket bám theo kiểu anime (Jessie/James)." },
+            { "h": "Huyền thoại & hậu game", "body": "Ba chim huyền thoại; Mewtwo ở Cerulean Cave sau khi vô địch." }
+          ]
+        },
+        "en": {
+          "summary": "The Gen 1 'Pikachu' version tied to the anime: your starter is a Pikachu that walks behind you. Same Kanto, 8 Gyms, Elite Four.",
+          "sections": [
+            { "h": "Pikachu starter", "body": "You get Pikachu right away; it follows you and shows moods. The game nudges you to keep it un-evolved." },
+            { "h": "Gym order", "body": "Brock (Rock) → Misty (Water) → Lt. Surge (Electric) → Erika (Grass) → Koga (Poison) → Sabrina (Psychic) → Blaine (Fire) → Giovanni (Ground)." },
+            { "h": "Notes", "body": "You can get all three of Bulbasaur/Charmander/Squirtle from NPCs. Gen 1, 151 Pokémon. Team Rocket follows the anime (Jessie/James)." },
+            { "h": "Legendaries & post-game", "body": "The three legendary birds; Mewtwo in Cerulean Cave after you win." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "GameShark (GB)",
+            "region": "Gen 1 · thử trên Red/Blue",
+            "source": "retrododo.com",
+            "source_url": "https://retrododo.com/pokemon-red-blue-cheats/",
+            "items": [
+              { "name": { "vi": "Đi xuyên tường", "en": "Walk Through Walls" }, "code": "010138CD", "note": { "vi": "Mã Gen 1 thử trên Red/Blue; phần lớn hoạt động trên Yellow nhưng vài địa chỉ có thể khác. Lưu save trước.", "en": "Gen 1 codes tested on Red/Blue; mostly work on Yellow but some addresses may differ. Save first." } },
+              { "name": { "vi": "Rare Candy ở Poké Mart", "en": "Rare Candy at Poké Mart" }, "code": "01287CCF", "note": { "vi": "Mua Rare Candy ở Poké Mart (dùng kèm mã Vô hạn tiền).", "en": "Buy Rare Candy at the Poké Mart (use with Infinite Money)." } },
+              { "name": { "vi": "Master Ball ở Poké Mart", "en": "Master Balls at Poké Mart" }, "code": "01017CCF" },
+              { "name": { "vi": "Vô hạn tiền", "en": "Infinite Money" }, "code": "019947D3" },
+              { "name": { "vi": "Có đủ 8 Huy hiệu", "en": "All 8 Gym Badges" }, "code": "01FF56D3" },
+              { "name": { "vi": "Vô hạn HP", "en": "Infinite HP" }, "code": "01FF16D0" },
+              { "name": { "vi": "Không gặp hoang dã ngẫu nhiên", "en": "No Random Encounters" }, "code": "01033CD1" }
+            ]
+          }
+        ]
+      }
+    },
+    "goldsilver": {
+      "title": "Pokémon Gold / Silver",
+      "platform": "Game Boy Color",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Gen 2, vùng Johto. Chọn khởi đầu Chikorita/Cyndaquil/Totodile, qua 8 Gym Johto RỒI 8 Gym Kanto, chặn Team Rocket tái xuất, cuối cùng đấu Red ở Mt. Silver.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Chikorita (Cỏ), Cyndaquil (Lửa), Totodile (Nước → Feraligatr mạnh). Cyndaquil/Totodile dễ hơn Chikorita." },
+            { "h": "Hành trình", "body": "8 Gym Johto (Falkner → Bugsy → Whitney → Morty → Chuck → Jasmine → Pryce → Clair) → Elite Four, sau đó mở khóa 8 Gym Kanto." },
+            { "h": "Đặc điểm Gen 2", "body": "Thêm hệ Thép & Bóng tối, chu kỳ ngày/đêm, ấp trứng. HM: Cut, Fly, Surf, Strength, Whirlpool, Waterfall, Flash." },
+            { "h": "Huyền thoại & thử thách cuối", "body": "Lugia & Ho-Oh (tùy điều kiện), bộ ba Raikou/Entei/Suicune. Đỉnh cao: đấu Red ở Mt. Silver." }
+          ]
+        },
+        "en": {
+          "summary": "Gen 2 in Johto. Pick Chikorita/Cyndaquil/Totodile, beat 8 Johto Gyms THEN 8 Kanto Gyms, stop a returning Team Rocket, and finally battle Red at Mt. Silver.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Chikorita (Grass), Cyndaquil (Fire), Totodile (Water → strong Feraligatr). Cyndaquil/Totodile are easier than Chikorita." },
+            { "h": "Journey", "body": "8 Johto Gyms (Falkner → Bugsy → Whitney → Morty → Chuck → Jasmine → Pryce → Clair) → Elite Four, then the 8 Kanto Gyms open up." },
+            { "h": "Gen 2 notes", "body": "Adds Steel & Dark types, a day/night cycle, and egg breeding. HMs: Cut, Fly, Surf, Strength, Whirlpool, Waterfall, Flash." },
+            { "h": "Legendaries & final challenge", "body": "Lugia & Ho-Oh (by version/condition), the trio Raikou/Entei/Suicune. The peak: battle Red at Mt. Silver." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "GameShark (GBC)",
+            "region": "Gold / Silver",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gbc/games/pokemongold/gameshark/",
+            "items": [
+              { "name": { "vi": "Đi xuyên tường", "en": "Walk Through Walls" }, "code": "010AA6CE\n010AA5CE\n010AA4CE\n010AA3CE", "note": { "vi": "Mã của Gold, dùng chung được với Silver (theo trang nguồn). Lưu save trước.", "en": "Gold codes, shared with Silver per the source. Save first." } },
+              { "name": { "vi": "Vô hạn tiền", "en": "Infinite Money" }, "code": "019973D5\n019974D5\n019975D5" },
+              { "name": { "vi": "Có đủ Huy hiệu", "en": "Have All Badges" }, "code": "01FF7CD5\n01FF7DD5" },
+              { "name": { "vi": "Vô hạn xu Casino", "en": "Infinite Casino Coins" }, "code": "010F7BD5\n01277AD5" },
+              { "name": { "vi": "Vô hạn Park Ball", "en": "Infinite Park Balls" }, "code": "0114C3D9" }
+            ]
+          }
+        ]
+      }
+    },
+    "crystal": {
+      "title": "Pokémon Crystal",
+      "platform": "Game Boy Color",
+      "region": "USA",
+      "guide": {
+        "vi": {
+          "summary": "Bản mở rộng của Gold/Silver ở Johto: thêm hoạt ảnh Pokémon, lần đầu chọn nhân vật nữ, cốt truyện xoay quanh Suicune. Cùng hành trình 8 Gym Johto + 8 Gym Kanto + đấu Red.",
+          "sections": [
+            { "h": "Chọn khởi đầu", "body": "Chikorita (Cỏ), Cyndaquil (Lửa), Totodile (Nước). Tùy sở thích; Cyndaquil/Totodile dễ hơn." },
+            { "h": "Điểm mới của Crystal", "body": "Lần đầu chọn nhân vật nữ; Pokémon có hoạt ảnh khi xuất hiện; cốt truyện thêm về Suicune và Eusine." },
+            { "h": "Hành trình", "body": "8 Gym Johto → Elite Four → 8 Gym Kanto → đấu Red ở Mt. Silver. HM: Cut, Fly, Surf, Strength, Whirlpool, Waterfall, Flash." },
+            { "h": "Huyền thoại", "body": "Bắt Suicune sau cốt truyện; Lugia & Ho-Oh tùy điều kiện; bộ ba quái thú huyền thoại." }
+          ]
+        },
+        "en": {
+          "summary": "An expanded Gold/Silver in Johto: animated Pokémon sprites, the first female player option, and a story around Suicune. Same 8 Johto + 8 Kanto Gyms and the Red battle.",
+          "sections": [
+            { "h": "Pick a starter", "body": "Chikorita (Grass), Cyndaquil (Fire), Totodile (Water). Your choice; Cyndaquil/Totodile are easier." },
+            { "h": "What's new in Crystal", "body": "First female player option; Pokémon have entry animations; added story around Suicune and Eusine." },
+            { "h": "Journey", "body": "8 Johto Gyms → Elite Four → 8 Kanto Gyms → battle Red at Mt. Silver. HMs: Cut, Fly, Surf, Strength, Whirlpool, Waterfall, Flash." },
+            { "h": "Legendaries", "body": "Catch Suicune after the story; Lugia & Ho-Oh by condition; the legendary beast trio." }
+          ]
+        }
+      },
+      "cheats": {
+        "groups": [
+          {
+            "format": "GameShark (GBC)",
+            "region": "Crystal",
+            "source": "almarsguides.com",
+            "source_url": "https://almarsguides.com/retro/walkthroughs/gbc/games/pokemoncrystal/gameshark/",
+            "items": [
+              { "name": { "vi": "Vô hạn tiền", "en": "Infinite Money" }, "code": "010F4ED8\n01424FD8\n013F50D8" },
+              { "name": { "vi": "Vô hạn HP (trong trận)", "en": "Infinite HP (During Battle)" }, "code": "91793DC6" },
+              { "name": { "vi": "Pokémon gặp là Shiny", "en": "Wild Pokémon Are Shiny" }, "code": "910730D2" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
