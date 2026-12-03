@@ -74,6 +74,11 @@
             margin: 2px 0 12px; padding: 10px 12px; border-radius: var(--r-md);
             background: var(--accent-tint); border: 1px solid var(--accent-line);
             color: var(--text); font-size: 12.5px; }
+        /* Cảnh báo MẠNH khi nội dung chỉ là fallback theo hệ máy (chưa kiểm chứng cho game này). */
+        .fallback-warn { display: block; margin: 2px 0 14px; padding: 11px 13px;
+            border-radius: var(--r-md); background: rgba(235, 180, 56, .12);
+            border: 1px solid rgba(235, 180, 56, .55); color: #F3D27A;
+            font-size: 12.5px; line-height: 1.55; font-weight: 600; }
         .cg-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
             margin: 16px 0 8px; }
         .cg-head .fmt { font-family: var(--font-display); font-size: 15px; letter-spacing: .5px; text-transform: uppercase; }
@@ -227,7 +232,7 @@
                 el.insertAdjacentHTML('beforeend', disclaimerHtml());
                 return;
             }
-            var h = '';
+            var h = fallbackWarnHtml();
             if (g.summary) h += '<p class="guide-summary">' + esc(g.summary) + '</p>';
             (g.sections || []).forEach(function (s) {
                 h += '<div class="sec"><h3>' + esc(s.h) + '</h3><p>' + esc(s.body) + '</p></div>';
@@ -245,8 +250,11 @@
                 return;
             }
             var h = '';
-            // Nếu tên game đang mở KHÁC tên bản gốc (tức là ROM hack) -> ghi chú "mã cho bản gốc".
-            if (state.game && norm(state.game) !== norm(state.base.title)) {
+            // Fallback (đoán base theo hệ máy) -> cảnh báo MẠNH "chưa kiểm chứng".
+            // Khớp theo tên/crc nhưng tên khác bản gốc (hack) -> ghi chú nhẹ "mã cho bản gốc".
+            if (state.fallback) {
+                h += fallbackWarnHtml();
+            } else if (state.game && norm(state.game) !== norm(state.base.title)) {
                 h += '<div class="based-note">★ ' + esc(ui('based_on')) + '</div>';
             }
             groups.forEach(function (grp) {
@@ -278,6 +286,9 @@
             wireCopy(el);
         }
 
+        function fallbackWarnHtml() {
+            return state.fallback ? '<div class="fallback-warn">' + esc(ui('fallback_warn')) + '</div>' : '';
+        }
         function disclaimerHtml() {
             var d = DATA.disclaimer ? pick(DATA.disclaimer) : '';
             return d ? '<div class="disclaimer"><b>⚠</b> ' + esc(d) + '</div>' : '';
