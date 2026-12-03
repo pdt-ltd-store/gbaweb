@@ -15,8 +15,8 @@
   ],
   "crcmap_note": "Khớp CHÍNH XÁC theo CRC32 của file ROM (app truyền ?crc=). Ưu tiên cao nhất, không lệ thuộc tên — hợp cho cả hack. Bảng này lớn dần PHÍA WEB (từ libretro-db/cộng đồng), KHÔNG cần sửa app. Key = CRC32 8 ký tự hex thường. Hiện để trống, chưa điền để tránh sai; fallback sang rom/title.",
   "crcmap": {},
-  "defaults_note": "BẬT (chủ SP chốt 03/12 tối): đảm bảo MỌI game đều có nội dung. Game không map được theo crc/rom/tên → fallback về base phổ biến theo hệ máy, NHƯNG hiện banner cảnh báo 'CHƯA KIỂM CHỨNG' (ui.fallback_warn) để user biết là nội dung tham khảo. Game khớp theo tên/crc thì KHÔNG phải fallback (chỉ note nhẹ). Đặt null để tắt fallback cho một hệ máy.",
-  "defaults": { "gba": "firered", "gbc": "crystal", "gb": "rb" },
+  "defaults_note": "TẮT — CHỐT CUỐI của chủ SP (03/12): game KHÔNG khớp base theo crc/rom/tên → COMING SOON, KHÔNG mượn mã base theo hệ máy (không banner). Chỉ 9 base khớp mới hiện mã thực. Giữ null. Độ phủ tăng về sau bằng crcmap/hackmap (map đúng từng game, không đoán). (Đặt lại 'firered'/'crystal'/'rb' nếu muốn bật fallback.)",
+  "defaults": { "gba": null, "gbc": null, "gb": null },
   "ui": {
     "tab_guide": { "en": "Guide", "vi": "Hướng dẫn", "es": "Guía", "pt": "Guia", "fr": "Guide", "de": "Anleitung", "ru": "Гайд", "hi": "गाइड", "id": "Panduan", "th": "คู่มือ", "zh": "攻略", "zh-tw": "攻略", "ja": "ガイド", "ko": "가이드" },
     "tab_cheat": { "en": "Cheats", "vi": "Mã cheat", "es": "Trucos", "pt": "Cheats", "fr": "Codes", "de": "Cheats", "ru": "Читы", "hi": "चीट", "id": "Cheat", "th": "สูตรโกง", "zh": "金手指", "zh-tw": "金手指", "ja": "チート", "ko": "치트" },
