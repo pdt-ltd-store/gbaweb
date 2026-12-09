@@ -40,8 +40,12 @@
             margin: 0 calc(var(--gutter) * -1) var(--gutter); padding: 12px var(--gutter) 0;
             background: rgba(11,7,20,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--line); }
-        .gc-title { margin: 0 0 2px; font-family: var(--font-display);
-            font-size: 22px; letter-spacing: .5px; line-height: 1.1; text-transform: uppercase; }
+        /* Tên game: Anton IN HOA dễ tràn 3+ dòng với tên dài → thu nhỏ, siết dòng,
+           và kẹp tối đa 2 dòng (…) để tiêu đề luôn gọn, không vỡ bố cục. */
+        .gc-title { margin: 0 0 3px; font-family: var(--font-display);
+            font-size: 20px; letter-spacing: .3px; line-height: 1.12; text-transform: uppercase;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; overflow-wrap: anywhere; }
         .gc-sub { margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 700;
             letter-spacing: .4px; text-transform: uppercase; }
         .gc-tabs { display: flex; gap: 8px; }
@@ -121,7 +125,18 @@
             color: var(--muted); font-size: 11.5px; line-height: 1.6; }
         .disclaimer b { color: var(--text); }
 
-        .empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+        /* Trạng thái "sắp cập nhật": có icon + tiêu đề + mô tả, trông chủ đích,
+           không phải màn trống trơn (LogBug BUG_V2_05 / V3_33). */
+        .empty { padding: 46px 20px 42px; text-align: center; }
+        .empty .ico { width: 58px; height: 58px; margin: 0 auto 15px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent-tint); border: 1px solid var(--accent-line); }
+        .empty .ico::before { content: ""; width: 28px; height: 28px; background: var(--accent);
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") no-repeat center / contain;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") no-repeat center / contain; }
+        .empty h2 { margin: 0 0 7px; font-family: var(--font-display); font-size: 18px;
+            letter-spacing: .5px; text-transform: uppercase; color: var(--text); }
+        .empty p { margin: 0 auto; max-width: 320px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition-duration: .001ms !important; }
@@ -188,6 +203,9 @@
             try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
             return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         }
+        // Bỏ các cụm ghi chú khu vực/phiên bản như "(USA)", "(Europe) (Rev 1)", "[!]"
+        // để không nhầm ROM bản gốc có đuôi vùng thành "bản hack".
+        function stripTags(s) { return (s || '').replace(/[\(\[][^\)\]]*[\)\]]/g, ' '); }
         function normCrc(c) {
             if (!c) return '';
             c = String(c).trim().toLowerCase().replace(/^0x/, '');
@@ -228,16 +246,16 @@
             var el = document.getElementById('panel-guide');
             var g = state.base && state.base.guide ? (state.base.guide[LANG] || state.base.guide.en) : null;
             if (!g || (!g.summary && (!g.sections || !g.sections.length))) {
-                el.innerHTML = '<div class="empty">' + esc(ui('empty_guide')) + '</div>';
-                el.insertAdjacentHTML('beforeend', disclaimerHtml());
+                el.innerHTML = emptyHtml('guide');
                 return;
             }
-            var h = fallbackWarnHtml();
+            // Tab Guide = THUẦN hướng dẫn: không cảnh báo, không ghi chú liên quan cheat
+            // (LogBug BUG_V3_33 — cảnh báo cheat chỉ ở tab Mã cheat).
+            var h = '';
             if (g.summary) h += '<p class="guide-summary">' + esc(g.summary) + '</p>';
             (g.sections || []).forEach(function (s) {
                 h += '<div class="sec"><h3>' + esc(s.h) + '</h3><p>' + esc(s.body) + '</p></div>';
             });
-            h += disclaimerHtml();
             el.innerHTML = h;
         }
 
@@ -246,7 +264,7 @@
             var groups = (state.base && state.base.cheats && state.base.cheats.groups) || [];
             var hasAny = groups.some(function (g) { return (g.items || []).length; });
             if (!hasAny) {
-                el.innerHTML = '<div class="empty">' + esc(ui('empty_cheat')) + '</div>' + disclaimerHtml();
+                el.innerHTML = emptyHtml('cheat') + disclaimerHtml();
                 return;
             }
             var h = '';
@@ -254,7 +272,7 @@
             // Khớp theo tên/crc nhưng tên khác bản gốc (hack) -> ghi chú nhẹ "mã cho bản gốc".
             if (state.fallback) {
                 h += fallbackWarnHtml();
-            } else if (state.game && norm(state.game) !== norm(state.base.title)) {
+            } else if (state.game && norm(stripTags(state.game)) !== norm(state.base.title)) {
                 h += '<div class="based-note">★ ' + esc(ui('based_on')) + '</div>';
             }
             groups.forEach(function (grp) {
@@ -286,6 +304,12 @@
             wireCopy(el);
         }
 
+        function emptyHtml(kind) {
+            var sub = kind === 'cheat' ? ui('empty_cheat') : ui('empty_guide');
+            return '<div class="empty"><div class="ico" aria-hidden="true"></div>' +
+                   '<h2>' + esc(ui('coming_title')) + '</h2>' +
+                   '<p>' + esc(sub) + '</p></div>';
+        }
         function fallbackWarnHtml() {
             return state.fallback ? '<div class="fallback-warn">' + esc(ui('fallback_warn')) + '</div>' : '';
         }
