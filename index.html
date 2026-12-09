@@ -41,6 +41,8 @@
             --ic-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A95AD' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
             --ic-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpolyline points='7 11 12 16 17 11'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E");
             --ic-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 13 10 18 19 7'/%3E%3C/svg%3E");
+            --ic-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7-5.4-4.7 7.1-.6z'/%3E%3C/svg%3E");
+            --ic-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='7' y1='17' x2='17' y2='7'/%3E%3Cpolyline points='8 7 17 7 17 16'/%3E%3C/svg%3E");
         }
 
         /* ---------- Base ---------- */
@@ -190,8 +192,9 @@
             -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
         }
         /* JS xuất "🔥 Popular": ẩn emoji, vẽ lại chữ POPULAR bằng ::after */
+        /* BUG_V3_49: đặt ở góc DƯỚI-phải (không đè logo/tên game ở đỉnh ảnh bìa) */
         .popular-badge {
-            top: 8px; right: 8px;
+            bottom: 8px; right: 8px;
             background: var(--purple); color: #fff;
             font-size: 0;
         }
@@ -376,6 +379,63 @@
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+
+        /* ===================== U1b: search hint (icon nháy) + dropdown gợi ý =====================
+           Chỉ bật khi app truyền window.__afSearchHint = true (cờ RC on_dl_search_hint).
+           Nội dung gợi ý/kiểu dáng ở đây ⇒ cập nhật web, không cần nâng version app. */
+        .search-bar { position: relative; }
+        /* Vòng sáng vàng nhấp nháy quanh icon kính lúp để hút chú ý (tắt sau lần chạm đầu). */
+        .af-search-ping {
+            position: absolute; right: 10px; top: 50%;
+            width: 22px; height: 22px; margin-top: -11px;
+            border-radius: 50%; pointer-events: none; z-index: 3;
+            box-shadow: 0 0 0 2px var(--accent);
+            animation: af-ping 1.15s ease-in-out infinite;
+        }
+        @keyframes af-ping {
+            0%, 100% { opacity: .12; transform: scale(.65); }
+            50%      { opacity: .9;  transform: scale(1.25); }
+        }
+        /* Hộp gợi ý đổ xuống dưới ô search, trên 2 filter. */
+        .af-suggest {
+            margin-top: 6px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r-md);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+        }
+        .af-suggest-h {
+            font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+            color: var(--muted); padding: 10px 14px 6px;
+        }
+        .af-suggest-it {
+            display: flex; align-items: center; gap: 11px; width: 100%;
+            padding: 11px 14px; margin: 0;
+            border: 0; border-top: 1px solid rgba(255, 255, 255, .04);
+            background: transparent; color: var(--text);
+            font-family: inherit; font-size: 14px; font-weight: 600; text-align: left;
+            cursor: pointer;
+        }
+        .af-suggest-it:active { background: var(--surface-2); }
+        @media (hover: hover) and (pointer: fine) { .af-suggest-it:hover { background: var(--surface-2); } }
+        .af-suggest-it .af-ic {
+            flex: none; width: 16px; height: 16px;
+            background: var(--muted);
+            -webkit-mask: var(--ic-search) no-repeat center / contain;
+            mask: var(--ic-search) no-repeat center / contain;
+        }
+        .af-suggest-it.hot .af-ic {
+            background: var(--accent);
+            -webkit-mask-image: var(--ic-star); mask-image: var(--ic-star);
+        }
+        .af-suggest-it .af-kw { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .af-suggest-it .af-arr {
+            flex: none; width: 14px; height: 14px; opacity: .5;
+            background: var(--muted);
+            -webkit-mask: var(--ic-arrow) no-repeat center / contain;
+            mask: var(--ic-arrow) no-repeat center / contain;
         }
     </style>
 </head>

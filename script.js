@@ -1,5 +1,7 @@
 // Array to store all games for searching
 let allGames = [];
+// BUG_V3_49: tập tên game trùng ở ≥2 hệ máy (để hiển thị kèm hệ máy, phân biệt).
+let duplicateTitleKeys = new Set();
 function platAbbr(p){ if(!p) return ""; var m={"Game Boy Advance":"GBA","Game Boy Color":"GBC","Game Boy":"GB","Nintendo 64":"N64","Super Nintendo":"SNES","Nintendo DS":"NDS"}; return m[p] || (p.length>8 ? p.replace(/[^A-Z0-9]/g,"").slice(0,4) : p); }
 let filteredGames = [];
 const GAMES_PER_PAGE = 50;
@@ -348,14 +350,35 @@ async function loadGames(retryCount = 0, fileName = 'games.json') {
             throw new Error('Invalid data format: Expected array of games');
         }
         
-        const validGames = games.filter(game => 
-            game && 
-            game.download_link !== null && 
-            game.title && 
-            game.platform && 
+        const rawValidGames = games.filter(game =>
+            game &&
+            game.download_link !== null &&
+            game.title &&
+            game.platform &&
             game.thumbnail
         );
-        
+
+        // BUG_V3_49: khử trùng — bỏ các entry trùng CHÍNH XÁC download_link (cùng 1 file ROM liệt kê 2 lần).
+        const seenLinks = new Set();
+        const validGames = rawValidGames.filter(game => {
+            const key = String(game.download_link || '').trim();
+            if (!key) return true;
+            if (seenLinks.has(key)) return false;
+            seenLinks.add(key);
+            return true;
+        });
+
+        // BUG_V3_49: game KHÁC NHAU nhưng TRÙNG TÊN (vd "Grand Theft Auto" bản GBC và GBA) → gắn hệ máy
+        // vào tiêu đề khi hiển thị để phân biệt. Tính tập tên xuất hiện ở ≥2 hệ máy.
+        const titlePlatforms = {};
+        validGames.forEach(g => {
+            const tkey = String(g.title || '').trim().toLowerCase();
+            (titlePlatforms[tkey] = titlePlatforms[tkey] || new Set()).add(String(g.platform || '').trim());
+        });
+        duplicateTitleKeys = new Set(
+            Object.keys(titlePlatforms).filter(k => titlePlatforms[k].size > 1)
+        );
+
         if (validGames.length === 0) {
             throw new Error("No valid games found in the data");
         }
@@ -543,6 +566,12 @@ function displayGames(games) {
 
         const popularBadge = isPopularGame(game.title) ? `<div class="popular-badge">🔥 ${t('popular')}</div>` : '';
         const downloadedBadge = isDownloaded ? `<div class="downloaded-badge">${t('downloaded')}</div>` : '';
+
+        // BUG_V3_49: nếu tên game trùng ở nhiều hệ máy → kèm hệ máy để phân biệt (vd "Grand Theft Auto (GBA)").
+        const _tkey = String(game.title || '').trim().toLowerCase();
+        const displayTitle = duplicateTitleKeys.has(_tkey)
+            ? `${game.title} (${platAbbr(game.platform)})`
+            : game.title;
         
         gameItem.innerHTML = isListView ? `
             <div class="game-image-container">
@@ -552,7 +581,7 @@ function displayGames(games) {
                 ${downloadedBadge}
             </div>
             <div class="game-info">
-                <h3>${game.title}</h3>
+                <h3>${displayTitle}</h3>
                 <a href="${game.download_link}" class="download-btn ${downloadedClass}" target="_blank" data-game-id="${game.download_link || game.title}">
                     <span class="download-spinner"></span>
                     <span class="download-text">${downloadText}</span>
@@ -566,7 +595,7 @@ function displayGames(games) {
                 ${downloadedBadge}
             </div>
             <div class="game-info">
-                <h3>${game.title}</h3>
+                <h3>${displayTitle}</h3>
                 <a href="${game.download_link}" class="download-btn ${downloadedClass}" target="_blank" data-game-id="${game.download_link || game.title}">
                     <span class="download-spinner"></span>
                     <span class="download-text">${downloadText}</span>
@@ -639,6 +668,8 @@ function filterGames() {
 
 // Search function (delegates to filter)
 function searchGames() {
+    // U1b: gõ tay ⇒ ẩn hộp gợi ý, hiện kết quả lọc.
+    var dd = document.getElementById('af-suggest'); if (dd) dd.style.display = 'none';
     filterGames();
 }
 
@@ -658,8 +689,144 @@ function applyUrlQuery() {
             if (input) input.value = q;
             filterGames();
         }
+        // U1b: dựng icon-nháy + dropdown gợi ý (no-op nếu cờ chưa bật).
+        if (typeof afApplySearchHint === 'function') afApplySearchHint();
     } catch (e) { console.error('applyUrlQuery', e); }
 }
+
+// ===================== U1b — Search hint: icon nháy + dropdown gợi ý =====================
+// Bật khi app truyền window.__afSearchHint = true (từ cờ RC on_dl_search_hint). Danh sách gợi
+// ý mặc định ở ĐÂY (web) ⇒ đổi lúc nào cũng được, không nâng version; app có thể đè qua
+// window.__afSearchSuggest (từ RC dl_search_suggestions). Đo: gọi cầu AndroidDownloader.track.
+var AF_DEFAULT_SUGGESTIONS = ["Pokemon", "Mario", "Zelda", "Sonic", "GTA", "Dragon Ball"];
+var AF_SUGGEST_LABEL = {
+    en: "Popular searches", vi: "Gợi ý tìm kiếm", es: "Búsquedas populares", pt: "Buscas populares",
+    fr: "Recherches populaires", de: "Beliebte Suchen", ru: "Популярные запросы", hi: "लोकप्रिय खोजें",
+    id: "Pencarian populer", th: "การค้นหายอดนิยม", zh: "热门搜索", "zh-tw": "熱門搜尋",
+    ja: "人気の検索", ko: "인기 검색"
+};
+var __afHint = { enabled: false, wired: false, seen: false };
+
+function afSuggestLabel() { try { return AF_SUGGEST_LABEL[LANG] || AF_SUGGEST_LABEL.en; } catch (e) { return "Popular searches"; } }
+
+function afGetSuggestions() {
+    try {
+        if (Array.isArray(window.__afSearchSuggest) && window.__afSearchSuggest.length) {
+            return window.__afSearchSuggest.filter(function (s) { return typeof s === 'string' && s.trim(); });
+        }
+    } catch (e) { }
+    return AF_DEFAULT_SUGGESTIONS;
+}
+
+// Cầu đo: gọi về app nếu có AndroidDownloader.track; ngoài app (browser) thì no-op.
+function afTrack(name, params) {
+    try {
+        if (window.AndroidDownloader && typeof AndroidDownloader.track === 'function') {
+            if (params) AndroidDownloader.track(name, JSON.stringify(params));
+            else AndroidDownloader.track(name);
+        }
+    } catch (e) { }
+}
+
+function afRenderSuggest() {
+    var dd = document.getElementById('af-suggest');
+    if (!dd) return;
+    var list = afGetSuggestions();
+    var html = '<div class="af-suggest-h"></div>';
+    dd.innerHTML = html;
+    dd.querySelector('.af-suggest-h').textContent = afSuggestLabel();
+    list.forEach(function (kw, i) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'af-suggest-it' + (i < 3 ? ' hot' : '');
+        var ic = document.createElement('span'); ic.className = 'af-ic';
+        var tx = document.createElement('span'); tx.className = 'af-kw'; tx.textContent = kw;
+        var ar = document.createElement('span'); ar.className = 'af-arr';
+        btn.appendChild(ic); btn.appendChild(tx); btn.appendChild(ar);
+        // mousedown/touchstart preventDefault ⇒ không mất focus trước khi click xử lý.
+        btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        btn.addEventListener('click', function () { afPickSuggest(kw); });
+        dd.appendChild(btn);
+    });
+}
+
+function afUpdateBlink() {
+    var ping = document.getElementById('af-search-ping');
+    if (!ping) return;
+    ping.style.display = (__afHint.enabled && !__afHint.seen) ? 'block' : 'none';
+}
+
+function afShowDropdown(show) {
+    var dd = document.getElementById('af-suggest');
+    if (dd) dd.style.display = show ? 'block' : 'none';
+}
+
+function afOnSearchFocus() {
+    if (!__afHint.enabled) return;
+    if (!__afHint.seen) {
+        __afHint.seen = true;
+        try { localStorage.setItem('af_search_hint_seen', '1'); } catch (e) { }
+        afUpdateBlink();
+    }
+    afTrack('search_focus', { source: 'download' });
+    var input = document.getElementById('search-input');
+    if (input && !input.value) afShowDropdown(true);
+}
+
+function afOnSearchBlur() {
+    // trễ để kịp xử lý click chọn gợi ý rồi mới ẩn.
+    setTimeout(function () { afShowDropdown(false); }, 150);
+}
+
+function afPickSuggest(kw) {
+    var input = document.getElementById('search-input');
+    if (input) input.value = kw;
+    afShowDropdown(false);
+    afTrack('search_focus', { source: 'suggest', kw: kw });
+    filterGames();
+}
+
+// Dựng/ cập nhật hint. Gọi được nhiều lần (app gọi lại sau khi inject cờ) — idempotent.
+function afApplySearchHint() {
+    try {
+        __afHint.enabled = (window.__afSearchHint === true);
+        var bar = document.querySelector('.search-bar');
+        var input = document.getElementById('search-input');
+        if (!bar || !input) return;
+        try { __afHint.seen = localStorage.getItem('af_search_hint_seen') === '1'; } catch (e) { }
+
+        // Tạo hộp gợi ý (chèn giữa ô search và 2 filter) một lần.
+        var dd = document.getElementById('af-suggest');
+        if (!dd) {
+            dd = document.createElement('div');
+            dd.id = 'af-suggest'; dd.className = 'af-suggest'; dd.style.display = 'none';
+            bar.parentNode.insertBefore(dd, bar.nextSibling);
+        }
+        // Tạo vòng sáng nháy một lần.
+        var ping = document.getElementById('af-search-ping');
+        if (!ping) {
+            ping = document.createElement('span');
+            ping.id = 'af-search-ping'; ping.className = 'af-search-ping'; ping.style.display = 'none';
+            bar.appendChild(ping);
+        }
+
+        if (!__afHint.wired) {
+            __afHint.wired = true;
+            input.addEventListener('focus', afOnSearchFocus);
+            input.addEventListener('blur', afOnSearchBlur);
+        }
+
+        if (__afHint.enabled) {
+            afRenderSuggest();
+            afUpdateBlink();
+        } else {
+            afShowDropdown(false);
+            if (ping) ping.style.display = 'none';
+        }
+    } catch (e) { console.error('afApplySearchHint', e); }
+}
+// App gọi lại sau khi inject window.__afSearchHint ở onPageFinished.
+window.__afApplySearchHint = afApplySearchHint;
 
 function toggleView() {
     isListView = !isListView;
