@@ -3,6 +3,20 @@ let allGames = [];
 // BUG_V3_49: tập tên game trùng ở ≥2 hệ máy (để hiển thị kèm hệ máy, phân biệt).
 let duplicateTitleKeys = new Set();
 function platAbbr(p){ if(!p) return ""; var m={"Game Boy Advance":"GBA","Game Boy Color":"GBC","Game Boy":"GB","Nintendo 64":"N64","Super Nintendo":"SNES","Nintendo DS":"NDS"}; return m[p] || (p.length>8 ? p.replace(/[^A-Z0-9]/g,"").slice(0,4) : p); }
+// V133-05: tên hiển thị khớp tên file ROM (đúng cái app lưu + Home hiển thị) → thẻ = file tải = Home.
+function romDisplayName(game){
+    try {
+        var link = game && game.download_link;
+        if (link) {
+            var noQuery = String(link).split(/[?#]/)[0];
+            var base = decodeURIComponent(noQuery.substring(noQuery.lastIndexOf('/') + 1));
+            base = base.replace(/\.(zip|gba|gbc|gb|7z|nds|rar)$/i, '').trim();
+            if (base) return base;
+        }
+    } catch (e) {}
+    return (game && game.title) || '';
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 let filteredGames = [];
 const GAMES_PER_PAGE = 50;
 let currentPage = 1;
@@ -567,11 +581,9 @@ function displayGames(games) {
         const popularBadge = isPopularGame(game.title) ? `<div class="popular-badge">🔥 ${t('popular')}</div>` : '';
         const downloadedBadge = isDownloaded ? `<div class="downloaded-badge">${t('downloaded')}</div>` : '';
 
-        // BUG_V3_49: nếu tên game trùng ở nhiều hệ máy → kèm hệ máy để phân biệt (vd "Grand Theft Auto (GBA)").
-        const _tkey = String(game.title || '').trim().toLowerCase();
-        const displayTitle = duplicateTitleKeys.has(_tkey)
-            ? `${game.title} (${platAbbr(game.platform)})`
-            : game.title;
+        // V133-05: tiêu đề thẻ = tên file ROM (khớp file tải + Home), thay hậu tố hệ máy của V3_49
+        // — tên ROM vốn đã phân biệt các bản trùng tên (vd "Grand Theft Auto (USA)" vs "... (GB Compatible)").
+        const displayTitle = escapeHtml(romDisplayName(game));
         
         gameItem.innerHTML = isListView ? `
             <div class="game-image-container">
@@ -651,6 +663,7 @@ function filterGames() {
     let filtered = allGames.filter(game => {
         const matchesSearch =
             game.title.toLowerCase().includes(searchQuery) ||
+            romDisplayName(game).toLowerCase().includes(searchQuery) ||
             game.platform.toLowerCase().includes(searchQuery);
         const matchesPlatform = !platform || game.platform === platform;
         const matchesRegion = !region || game.region === region;
